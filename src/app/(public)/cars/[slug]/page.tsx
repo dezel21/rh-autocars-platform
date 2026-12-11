@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { CarStatus } from "@prisma/client";
 import {
   ArrowLeft,
-  Calculator,
   Calendar,
   ChevronRight,
   FileText,
@@ -16,10 +15,10 @@ import {
   Palette,
   Settings2,
   ShieldCheck,
-  SlidersHorizontal,
   Wrench,
 } from "lucide-react";
 import { CarGallery } from "@/components/car-gallery";
+import { CreditCalculator } from "@/components/credit-calculator";
 import { InspectionCard } from "@/components/inspection-card";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -30,6 +29,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  DEFAULT_FINANCING_RATES,
+  type FinancingRates,
+} from "@/lib/credit";
 import { prisma } from "@/lib/prisma";
 import {
   cn,
@@ -134,13 +137,29 @@ export async function generateMetadata({
 
 export default async function CarDetailPage({ params }: CarDetailPageProps) {
   const { slug } = await params;
-  const car = await getCarBySlug(slug);
+  const [car, financingConfig] = await Promise.all([
+    getCarBySlug(slug),
+    prisma.financingConfig.findUnique({ where: { id: "default" } }),
+  ]);
 
   if (!car) {
     notFound();
   }
 
-  const startingInstallment = estimateStartingMonthlyInstallment(car.price);
+  const financingRates: FinancingRates = financingConfig
+    ? {
+        conventionalRatePct: financingConfig.conventionalRatePct,
+        syariahRatePct: financingConfig.syariahRatePct,
+        adminBufferPct: financingConfig.adminBufferPct,
+      }
+    : DEFAULT_FINANCING_RATES;
+
+  const startingInstallment = estimateStartingMonthlyInstallment(
+    car.price,
+    25,
+    60,
+    financingRates.conventionalRatePct / 100
+  );
   const isSold = car.status === CarStatus.SOLD;
 
   const specItems = [
@@ -432,55 +451,11 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
               </CardContent>
             </Card>
 
-            {/* Credit Simulator Slot (T05) */}
-            <Card className="border-border bg-card">
-              <CardHeader className="border-b border-border pb-4">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                    <Calculator className="h-4 w-4 text-primary" />
-                    <span>Simulasi Kredit</span>
-                  </CardTitle>
-                  <Badge variant="outline" className="text-[11px]">
-                    Tahap T05
-                  </Badge>
-                </div>
-                <CardDescription>
-                  Kalkulator DP (15%–50%), tenor 12–60 bulan, serta pilihan
-                  pembiayaan Konvensional dan Syariah.
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent className="space-y-3 pt-4">
-                <div className="space-y-2 rounded-lg border border-border bg-background p-3.5 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">
-                      Estimasi DP Murni (25%)
-                    </span>
-                    <span className="font-semibold tabular-nums text-foreground">
-                      {formatIDR(Math.round(car.price * 0.25))}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">
-                      Estimasi Angsuran (60 bln)
-                    </span>
-                    <span className="font-semibold tabular-nums text-primary">
-                      {formatIDR(startingInstallment)}/bln
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2 rounded-lg border border-dashed border-border bg-background/60 p-3 text-xs text-muted-foreground">
-                  <SlidersHorizontal className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <p className="leading-relaxed">
-                    Kontrol slider DP dan perbandingan skema Konvensional vs.
-                    Syariah akan tersedia di panel ini pada T05. Angka di atas
-                    bersifat estimasi awal dan dapat berubah mengikuti survei
-                    leasing.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            {/* Interactive Credit Calculator (T05) */}
+            <CreditCalculator
+              carPrice={car.price}
+              rates={financingRates}
+            />
           </aside>
         </div>
       </div>

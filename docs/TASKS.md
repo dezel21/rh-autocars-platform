@@ -29,7 +29,7 @@
   - *Commit:* `feat(detail): add car detail page with 6-sector inspection card and og metadata`
 
 ### Phase 2 — Credit Simulator & Referral Attribution Engine
-- [ ] **T05: Implement Credit & Financing Decision Helper (`src/lib/credit.ts`)**
+- [x] **T05: Implement Credit & Financing Decision Helper (`src/lib/credit.ts`)**
   - Build pure calculation functions for DP (`15%–50%`), Tenor (`12–60` months), and `Konvensional` vs. `Syariah` flat-rate estimation.
   - Create `<CreditCalculator/>` interactive UI component on `/cars/[slug]` and write unit tests in `tests/credit.test.ts`.
   - *Commit:* `feat(credit): add interactive credit estimator component and unit tests`
