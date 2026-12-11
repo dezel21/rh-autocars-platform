@@ -23,7 +23,7 @@
   - Build `<CarCard/>` displaying cover image, `AVAILABLE`/`BOOKED`/`SOLD` status badge, year, mileage, transmission, cash price, and estimated starting monthly installment.
   - *Commit:* `feat(catalog): build public showroom homepage with multi-criteria filtering`
 
-- [ ] **T04: Build Vehicle Detail Page & 6-Sector Inspection Card (`/cars/[slug]`)**
+- [x] **T04: Build Vehicle Detail Page & 6-Sector Inspection Card (`/cars/[slug]`)**
   - Create `/cars/[slug]` with interactive multi-photo gallery, complete specification grid, and `<InspectionCard/>` displaying the 6-sector SOP scores (`Mesin`, `Kaki-kaki`, `Eksterior`, `Interior`, `Bebas Banjir`, `Dokumen`) and `A+`/`A`/`B+` grade badge.
   - Implement dynamic `generateMetadata` for OpenGraph previews on WhatsApp and Facebook.
   - *Commit:* `feat(detail): add car detail page with 6-sector inspection card and og metadata`

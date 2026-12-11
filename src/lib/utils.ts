@@ -22,6 +22,21 @@ export function formatMileage(km: number): string {
   return `${numberFormatter.format(km)} km`;
 }
 
+export function formatEngineCc(cc: number): string {
+  return `${numberFormatter.format(cc)} cc`;
+}
+
+const shortDateFormatter = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+export function formatShortDate(date: Date | string): string {
+  const parsed = typeof date === "string" ? new Date(date) : date;
+  return shortDateFormatter.format(parsed);
+}
+
 /**
  * Indicative starting monthly installment for catalog cards.
  * Default assumption: 25% DP, 60-month tenor, 7.8% flat annual rate.
