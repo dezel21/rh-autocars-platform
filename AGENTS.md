@@ -59,3 +59,18 @@
   git commit -m "<conventional-commit-message-matching-ticket>"
   git push origin main
   ```
+  
+## 8. Anti-AI-Slop & Automotive Craftsmanship Rules (STRICT)
+Avoid generic "AI-generated SaaS template" aesthetics and robotic marketing fluff across all UI components, layouts, and microcopy:
+
+- **No Generic AI Visual Tropes:**
+  - **DO NOT** use purple/indigo/cyan gradients, glowing neon blobs, or multi-color glassmorphism cards. Stick strictly to the monochrome Obsidian/Zinc surfaces (`#09090B`, `#121215`, `#27272A`) paired with purposeful Amber Gold (`#F59E0B`) accents for primary CTAs and key highlights.
+  - **DO NOT** generate generic SaaS landing page sections such as 3-column "Why Choose Us" icon boxes ("Fast, Reliable, Secure"), fake customer testimonial carousels, or meaningless vanity counters ("10,000+ Happy Clients").
+  - Use crisp `1px` structural borders (`border-zinc-800` / `border-zinc-200`), clean grid alignment, and `tabular-nums` (`font-variant-numeric: tabular-nums`) on all prices, mileage figures, years, and installment numbers.
+- **No Emojis in UI:**
+  - **NEVER** put emojis (`🚗`, `✨`, `🔥`, `🚀`, `✅`) inside headings, navigation links, buttons, status badges, or cards. Use clean `lucide-react` icons with consistent sizing (`w-4 h-4` or `w-5 h-5`).
+- **Authentic Indonesian Showroom Copywriting:**
+  - Write microcopy in natural, straightforward Indonesian automotive showroom language—direct, factual, and trustworthy (e.g., *"Unit siap pakai, lulus inspeksi 6 sektor, dokumen STNK & BPKB lengkap"*).
+  - **BAN AI buzzwords and translated English clichés:** Never use words like *"Revolusioner"*, *"Solusi terpadu tanpa batas"*, *"Tingkatkan pengalaman..."*, *"Masa depan otomotif"*, *"Seamless"*, *"Unleash"*, or *"Elevate"*.
+- **Clean Component Restraint:**
+  - Keep placeholder pages (like T01) lean and functional without bloated dummy widgets. Every UI element must serve a concrete buyer, sales, or admin workflow defined in `docs/PRD.md`.
