@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  SALES
+}
+
+enum CarStatus {
+  AVAILABLE
+  BOOKED
+  SOLD
+}
+
+enum Transmission {
+  AUTOMATIC
+  MANUAL
+}
+
+enum FuelType {
+  PETROL
+  DIESEL
+  HYBRID
+}
+
+enum ConditionGrade {
+  A_PLUS
+  A
+  B_PLUS
+}
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  SURVEY
+  BOOKED
+  SOLD
+  LOST
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(SALES)
+  referralCode String   @unique
+  phone        String?
+  isActive     Boolean  @default(true)
+  leads        Lead[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Car {
+  id               String            @id @default(cuid())
+  slug             String            @unique
+  title            String
+  brand            String
+  model            String
+  variant          String
+  year             Int
+  price            Int
+  mileageKm        Int
+  transmission     Transmission
+  fuelType         FuelType
+  engineCc         Int
+  color            String
+  plateCode        String
+  taxStatus        String
+  locationCity     String            @default("Solo")
+  status           CarStatus         @default(AVAILABLE)
+  isFeatured       Boolean           @default(false)
+  description      String            @db.Text
+  images           CarImage[]
+  inspectionReport InspectionReport?
+  leads            Lead[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([status, createdAt])
+  @@index([brand, transmission])
+}
+
+model CarImage {
+  id        String   @id @default(cuid())
+  carId     String
+  car       Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+  url       String
+  isPrimary Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([carId])
+}
+
+model InspectionReport {
+  id                 String         @id @default(cuid())
+  carId              String         @unique
+  car                Car            @relation(fields: [carId], references: [id], onDelete: Cascade)
+  overallGrade       ConditionGrade @default(A)
+  engineScore        Int
+  undercarriageScore Int
+  exteriorScore      Int
+  interiorScore      Int
+  floodFree          Boolean        @default(true)
+  accidentFree       Boolean        @default(true)
+  documentsComplete  Boolean        @default(true)
+  inspectorNotes     String         @db.Text
+  inspectedAt        DateTime       @default(now())
+}
+
+model Lead {
+  id                String    @id @default(cuid())
+  carId             String
+  car               Car       @relation(fields: [carId], references: [id], onDelete: Cascade)
+  salesId           String
+  sales             User      @relation(fields: [salesId], references: [id])
+  referralCodeUsed  String
+  buyerName         String?
+  buyerCity         String?
+  sourceChannel     String    @default("WEB_DIRECT")
+  simulationSummary String?
+  stage             LeadStage @default(NEW)
+  notes             String?   @db.Text
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([salesId, createdAt])
+  @@index([stage])
+}
+
+model FinancingConfig {
+  id                  String   @id @default("default")
+  conventionalRatePct Float    @default(7.8)
+  syariahRatePct      Float    @default(8.2)
+  adminBufferPct      Float    @default(3.5)
+  updatedAt           DateTime @updatedAt
+}
