@@ -18,7 +18,7 @@
   - Create `prisma/seed.ts` with 4 sanitized demo users (`DIRECT`, `MASDUL`, `SALES01`, `SALES02`), 8 synthetic Solo premium cars (`AD 1001 XX`–`AD 1008 XX`), inspection reports, and 6 sample leads.
   - *Commit:* `feat(db): add prisma schema and synthetic solo dealership seed data`
 
-- [ ] **T03: Build Public Hero & Multi-Criteria Car Catalog (`/`)**
+- [x] **T03: Build Public Hero & Multi-Criteria Car Catalog (`/`)**
   - Create `/` Server Component fetching vehicles from PostgreSQL with URL query filtering (`q`, `brand`, `transmission`, `fuel`, `status`, `maxPrice`, `sort`).
   - Build `<CarCard/>` displaying cover image, `AVAILABLE`/`BOOKED`/`SOLD` status badge, year, mileage, transmission, cash price, and estimated starting monthly installment.
   - *Commit:* `feat(catalog): build public showroom homepage with multi-criteria filtering`
