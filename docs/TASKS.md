@@ -34,7 +34,7 @@
   - Create `<CreditCalculator/>` interactive UI component on `/cars/[slug]` and write unit tests in `tests/credit.test.ts`.
   - *Commit:* `feat(credit): add interactive credit estimator component and unit tests`
 
-- [ ] **T06: Build Referral Cookie Middleware & WhatsApp Lead Capture API**
+- [x] **T06: Build Referral Cookie Middleware & WhatsApp Lead Capture API**
   - Create `src/middleware.ts` to capture `?ref=<CODE>` into a 7-day `rh_ref_code` cookie.
   - Implement `POST /api/leads` to validate referral codes (falling back to `DIRECT`), persist buyer inquiry + simulation summary to PostgreSQL, and generate a formatted `[https://wa.me/](https://wa.me/)...` redirect URL.
   - Build `<WhatsappCtaModal/>` on `/cars/[slug]` and write unit tests in `tests/referral.test.ts`.

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CarStatus } from "@prisma/client";
@@ -11,7 +12,6 @@ import {
   Gauge,
   Hash,
   MapPin,
-  MessageSquare,
   Palette,
   Settings2,
   ShieldCheck,
@@ -20,8 +20,9 @@ import {
 import { CarGallery } from "@/components/car-gallery";
 import { CreditCalculator } from "@/components/credit-calculator";
 import { InspectionCard } from "@/components/inspection-card";
+import { WhatsappCtaModal } from "@/components/whatsapp-cta-modal";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -34,6 +35,11 @@ import {
   type FinancingRates,
 } from "@/lib/credit";
 import { prisma } from "@/lib/prisma";
+import {
+  normalizeReferralCode,
+  REFERRAL_COOKIE_NAME,
+  sanitizeReferralCode,
+} from "@/lib/referral";
 import {
   cn,
   estimateStartingMonthlyInstallment,
@@ -50,6 +56,7 @@ export const dynamic = "force-dynamic";
 
 interface CarDetailPageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 const STATUS_BADGE_CLASSES: Record<CarStatus, string> = {
@@ -86,7 +93,9 @@ async function getCarBySlug(slug: string) {
 
 export async function generateMetadata({
   params,
-}: CarDetailPageProps): Promise<Metadata> {
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const car = await getCarBySlug(slug);
 
@@ -135,8 +144,16 @@ export async function generateMetadata({
   };
 }
 
-export default async function CarDetailPage({ params }: CarDetailPageProps) {
-  const { slug } = await params;
+export default async function CarDetailPage({
+  params,
+  searchParams,
+}: CarDetailPageProps) {
+  const [{ slug }, resolvedSearchParams, cookieStore] = await Promise.all([
+    params,
+    searchParams,
+    cookies(),
+  ]);
+
   const [car, financingConfig] = await Promise.all([
     getCarBySlug(slug),
     prisma.financingConfig.findUnique({ where: { id: "default" } }),
@@ -145,6 +162,14 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
   if (!car) {
     notFound();
   }
+
+  const rawRefParam = Array.isArray(resolvedSearchParams.ref)
+    ? resolvedSearchParams.ref[0]
+    : resolvedSearchParams.ref;
+  const initialReferralCode = normalizeReferralCode(
+    sanitizeReferralCode(rawRefParam) ??
+      cookieStore.get(REFERRAL_COOKIE_NAME)?.value
+  );
 
   const financingRates: FinancingRates = financingConfig
     ? {
@@ -160,7 +185,6 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
     60,
     financingRates.conventionalRatePct / 100
   );
-  const isSold = car.status === CarStatus.SOLD;
 
   const specItems = [
     {
@@ -416,25 +440,15 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
               </CardHeader>
 
               <CardContent className="space-y-3 pt-4">
-                <Button
-                  type="button"
-                  size="lg"
-                  disabled
-                  className="h-11 w-full justify-center gap-2"
-                >
-                  <MessageSquare className="h-4 w-4" />
-                  <span>
-                    {isSold
-                      ? "Unit Sudah Terjual"
-                      : "Tanya Unit via WhatsApp (Aktif di T06)"}
-                  </span>
-                </Button>
-
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  {isSold
-                    ? "Unit ini telah terjual. Silakan cek katalog untuk unit lain dengan spesifikasi serupa di Showroom Solo."
-                    : "Pencatatan inquiry otomatis dengan atribusi referral sales dan pesan WhatsApp terformat akan diaktifkan pada tahap T06."}
-                </p>
+                <WhatsappCtaModal
+                  carId={car.id}
+                  carTitle={car.title}
+                  carYear={car.year}
+                  carPrice={car.price}
+                  plateCode={car.plateCode}
+                  status={car.status}
+                  initialReferralCode={initialReferralCode}
+                />
 
                 <div className="border-t border-border pt-3">
                   <Link
