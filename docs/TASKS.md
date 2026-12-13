@@ -46,7 +46,7 @@
   - Create `/dashboard/layout.tsx` responsive sidebar showing role-appropriate navigation (`ADMIN` vs. `SALES`).
   - *Commit:* `feat(auth): add role-based jwt session authentication and dashboard shell`
 
-- [ ] **T08: Build Dashboard KPI Overview & Referral Leaderboard (`/dashboard`)**
+- [x] **T08: Build Dashboard KPI Overview & Referral Leaderboard (`/dashboard`)**
   - Display real-time counts (`Available Cars`, `Booked Cars`, `Total Leads`, `Converted Sold`) and a ranked Sales Referral Leaderboard table.
   - *Commit:* `feat(dashboard): add showroom kpi metrics and sales referral leaderboard`
 

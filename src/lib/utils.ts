@@ -2,6 +2,7 @@ import {
   CarStatus,
   ConditionGrade,
   FuelType,
+  LeadStage,
   Transmission,
 } from "@prisma/client";
 export { cn } from "cn";
@@ -87,5 +88,35 @@ export function formatConditionGrade(grade: ConditionGrade): string {
       return "A";
     case ConditionGrade.B_PLUS:
       return "B+";
+  }
+}
+
+export function formatLeadStage(stage: LeadStage): string {
+  switch (stage) {
+    case LeadStage.NEW:
+      return "Baru";
+    case LeadStage.CONTACTED:
+      return "Dihubungi";
+    case LeadStage.SURVEY:
+      return "Survei";
+    case LeadStage.BOOKED:
+      return "Booked";
+    case LeadStage.SOLD:
+      return "Sold";
+    case LeadStage.LOST:
+      return "Batal";
+  }
+}
+
+export function formatSourceChannel(channel: string): string {
+  switch (channel.toUpperCase()) {
+    case "TIKTOK":
+      return "TikTok";
+    case "FB_MARKETPLACE":
+      return "FB Marketplace";
+    case "WEB_DIRECT":
+      return "Website";
+    default:
+      return channel;
   }
 }
