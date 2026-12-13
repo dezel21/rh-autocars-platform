@@ -17,6 +17,11 @@ export const metadata: Metadata = {
   },
   description:
     "Showroom mobil bekas berkualitas di Solo. Unit siap pakai yang telah melalui pengecekan menyeluruh, dokumen STNK & BPKB lengkap, serta simulasi kredit transparan.",
+  icons: {
+    icon: [{ url: "/images/logo-rh-new.png", type: "image/png" }],
+    shortcut: "/images/logo-rh-new.png",
+    apple: "/images/logo-rh-new.png",
+  },
 };
 
 export default function RootLayout({
