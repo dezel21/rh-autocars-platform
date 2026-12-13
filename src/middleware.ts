@@ -1,32 +1,78 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  getSessionCookieOptions,
+  SESSION_COOKIE_NAME,
+  verifySessionToken,
+} from "@/lib/auth";
+import {
   REFERRAL_COOKIE_MAX_AGE_SECONDS,
   REFERRAL_COOKIE_NAME,
   sanitizeReferralCode,
 } from "@/lib/referral";
 
-export function middleware(request: NextRequest) {
-  const response = NextResponse.next();
-
-  // Last-touch referral attribution: capture ?ref=<CODE> across public routes
+function attachReferralCookieIfPresent(
+  request: NextRequest,
+  response: NextResponse
+) {
   const rawRef = request.nextUrl.searchParams.get("ref");
-  if (rawRef) {
-    const cleanedRef = sanitizeReferralCode(rawRef);
-    if (cleanedRef) {
-      response.cookies.set({
-        name: REFERRAL_COOKIE_NAME,
-        value: cleanedRef,
-        maxAge: REFERRAL_COOKIE_MAX_AGE_SECONDS,
-        path: "/",
-        sameSite: "lax",
-        httpOnly: false,
-        secure: process.env.NODE_ENV === "production",
-      });
+  if (!rawRef) return;
+
+  const cleanedRef = sanitizeReferralCode(rawRef);
+  if (!cleanedRef) return;
+
+  response.cookies.set({
+    name: REFERRAL_COOKIE_NAME,
+    value: cleanedRef,
+    maxAge: REFERRAL_COOKIE_MAX_AGE_SECONDS,
+    path: "/",
+    sameSite: "lax",
+    httpOnly: false,
+    secure: process.env.NODE_ENV === "production",
+  });
+}
+
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+
+  const isDashboardRoute =
+    pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  const isLoginRoute = pathname === "/login";
+
+  if (isDashboardRoute) {
+    const session = sessionToken
+      ? await verifySessionToken(sessionToken)
+      : null;
+
+    if (!session) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("next", pathname);
+      const redirectResponse = NextResponse.redirect(loginUrl);
+
+      if (sessionToken) {
+        redirectResponse.cookies.set({
+          ...getSessionCookieOptions(0),
+          value: "",
+        });
+      }
+
+      return redirectResponse;
+    }
+
+    const response = NextResponse.next();
+    attachReferralCookieIfPresent(request, response);
+    return response;
+  }
+
+  if (isLoginRoute && sessionToken) {
+    const session = await verifySessionToken(sessionToken);
+    if (session) {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
     }
   }
 
-  // NOTE (T07): /dashboard/* JWT session protection will be added here.
-
+  const response = NextResponse.next();
+  attachReferralCookieIfPresent(request, response);
   return response;
 }
 

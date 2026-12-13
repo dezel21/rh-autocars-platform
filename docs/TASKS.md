@@ -41,7 +41,7 @@
   - *Commit:* `feat(referral): implement ref cookie attribution and whatsapp lead logging`
 
 ### Phase 3 — Authentication, Admin Inventory & Sales Toolkit
-- [ ] **T07: Implement JWT Cookie Auth & Role-Based Dashboard Layout (`/login`, `/dashboard`)**
+- [x] **T07: Implement JWT Cookie Auth & Role-Based Dashboard Layout (`/login`, `/dashboard`)**
   - Build `/login`, `POST /api/auth/login`, `POST /api/auth/logout`, and middleware protection for `/dashboard/*`.
   - Create `/dashboard/layout.tsx` responsive sidebar showing role-appropriate navigation (`ADMIN` vs. `SALES`).
   - *Commit:* `feat(auth): add role-based jwt session authentication and dashboard shell`
