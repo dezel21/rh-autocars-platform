@@ -5,6 +5,7 @@ import {
   verifySessionToken,
 } from "@/lib/auth";
 import {
+  isReferralResetCode,
   REFERRAL_COOKIE_MAX_AGE_SECONDS,
   REFERRAL_COOKIE_NAME,
   sanitizeReferralCode,
@@ -16,6 +17,20 @@ function attachReferralCookieIfPresent(
 ) {
   const rawRef = request.nextUrl.searchParams.get("ref");
   if (!rawRef) return;
+
+  // Support ?ref=DIRECT or ?ref=CLEAR to reset/delete rh_ref_code cleanly
+  if (isReferralResetCode(rawRef)) {
+    response.cookies.set({
+      name: REFERRAL_COOKIE_NAME,
+      value: "",
+      maxAge: 0,
+      path: "/",
+      sameSite: "lax",
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+    });
+    return;
+  }
 
   const cleanedRef = sanitizeReferralCode(rawRef);
   if (!cleanedRef) return;

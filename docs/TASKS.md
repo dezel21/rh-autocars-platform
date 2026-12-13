@@ -65,6 +65,6 @@
   - *Commit:* `feat(toolkit): add referral link generator, social copy builder, and canvas watermark tool`
 
 ### Phase 4 — QA Verification, Polish & Portfolio Documentation
-- [ ] **T12: Final End-to-End QA, Mobile Responsiveness Polish & `README.md`**
+- [x] **T12: Final End-to-End QA, Mobile Responsiveness Polish & `README.md`**
   - Verify Dark/Light mode contrast across all pages, confirm zero real showroom data exists in codebase, and write a comprehensive `README.md` with setup instructions, architecture overview, and demo credentials for recruiters.
   - *Commit:* `docs(readme): finalize v1 mvp documentation and responsive ui polish`

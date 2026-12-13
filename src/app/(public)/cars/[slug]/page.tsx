@@ -36,6 +36,8 @@ import {
 } from "@/lib/credit";
 import { prisma } from "@/lib/prisma";
 import {
+  DEFAULT_REFERRAL_CODE,
+  isReferralResetCode,
   normalizeReferralCode,
   REFERRAL_COOKIE_NAME,
   sanitizeReferralCode,
@@ -165,10 +167,12 @@ export default async function CarDetailPage({
   const rawRefParam = Array.isArray(resolvedSearchParams.ref)
     ? resolvedSearchParams.ref[0]
     : resolvedSearchParams.ref;
-  const initialReferralCode = normalizeReferralCode(
-    sanitizeReferralCode(rawRefParam) ??
-      cookieStore.get(REFERRAL_COOKIE_NAME)?.value
-  );
+  const initialReferralCode = isReferralResetCode(rawRefParam)
+    ? DEFAULT_REFERRAL_CODE
+    : normalizeReferralCode(
+        sanitizeReferralCode(rawRefParam) ??
+          cookieStore.get(REFERRAL_COOKIE_NAME)?.value
+      );
 
   const financingRates: FinancingRates = financingConfig
     ? {

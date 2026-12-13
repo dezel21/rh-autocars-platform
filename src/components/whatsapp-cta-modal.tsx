@@ -34,6 +34,7 @@ import {
 import type { CreditCalculationResult } from "@/lib/credit";
 import {
   DEFAULT_REFERRAL_CODE,
+  isReferralResetCode,
   normalizeReferralCode,
   readReferralCodeFromCookieHeader,
   sanitizeReferralCode,
@@ -87,19 +88,24 @@ export function WhatsappCtaModal({
   const [includeSimulation, setIncludeSimulation] = React.useState(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  // Keep referral code in sync with ?ref= param or rh_ref_code cookie on client
+  // Keep referral code in sync with ?ref= param or rh_ref_code cookie (defaults to DIRECT)
   React.useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    const paramRef = sanitizeReferralCode(urlParams.get("ref"));
+    const rawParamRef = urlParams.get("ref");
+
+    if (isReferralResetCode(rawParamRef)) {
+      setReferralCode(DEFAULT_REFERRAL_CODE);
+      return;
+    }
+
+    const paramRef = sanitizeReferralCode(rawParamRef);
     if (paramRef) {
       setReferralCode(paramRef);
       return;
     }
 
     const cookieRef = readReferralCodeFromCookieHeader(document.cookie);
-    if (cookieRef !== DEFAULT_REFERRAL_CODE) {
-      setReferralCode(cookieRef);
-    }
+    setReferralCode(cookieRef);
   }, []);
 
   // Subscribe to active CreditCalculator updates

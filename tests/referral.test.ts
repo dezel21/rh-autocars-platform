@@ -4,6 +4,7 @@ import {
   buildWhatsAppLeadUrl,
   DEFAULT_REFERRAL_CODE,
   DEFAULT_SHOWROOM_WA_NUMBER,
+  isReferralResetCode,
   normalizeReferralCode,
   readReferralCodeFromCookieHeader,
   sanitizeReferralCode,
@@ -25,6 +26,11 @@ describe("referral attribution helpers", () => {
     expect(normalizeReferralCode("")).toBe(DEFAULT_REFERRAL_CODE);
     expect(normalizeReferralCode("   ")).toBe(DEFAULT_REFERRAL_CODE);
     expect(normalizeReferralCode("---!!!@@@")).toBe(DEFAULT_REFERRAL_CODE);
+    expect(normalizeReferralCode("CLEAR")).toBe(DEFAULT_REFERRAL_CODE);
+    expect(normalizeReferralCode("direct")).toBe(DEFAULT_REFERRAL_CODE);
+    expect(isReferralResetCode("DIRECT")).toBe(true);
+    expect(isReferralResetCode("clear")).toBe(true);
+    expect(isReferralResetCode("MASDUL")).toBe(false);
     expect(sanitizeReferralCode("---!!!")).toBeNull();
   });
 

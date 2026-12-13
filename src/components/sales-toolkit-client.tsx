@@ -484,7 +484,7 @@ export function SalesToolkitClient({
       {/* Section 2: Client-Side Auto-Watermark Studio (4-Corner + JPG/PNG/WEBP) */}
       <WatermarkStudio />
 
-      {/* Section 3: 10-Angle Photo Checklist & Human WhatsApp Reply Scripts */}
+      {/* Section 3: 2-Column Field Playbook (Left: 10-Angle Photo Guide, Right: WhatsApp Reply Scripts) */}
       <Card className="rh-card-surface">
         <CardHeader className="border-b border-border pb-4">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
@@ -495,106 +495,114 @@ export function SalesToolkitClient({
             Panduan Foto &amp; Skrip Balas Chat WhatsApp
           </CardTitle>
           <CardDescription className="text-xs">
-            Standar 10 sudut pengambilan foto unit showroom dan contoh balasan
-            WhatsApp yang ramah, sopan, dan siap pakai untuk calon pembeli.
+            Standar 10 sudut pengambilan foto unit showroom di kolom kiri dan
+            contoh balasan WhatsApp siap salin untuk calon pembeli di kolom
+            kanan.
           </CardDescription>
         </CardHeader>
 
         <CardContent className="pt-5">
-          <Tabs defaultValue="faq" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 sm:w-auto sm:inline-flex">
-              <TabsTrigger value="faq" className="gap-1.5">
-                <MessageSquareText className="h-3.5 w-3.5" />
-                <span>Skrip Balas Chat WA</span>
-              </TabsTrigger>
-              <TabsTrigger value="angles" className="gap-1.5">
-                <Camera className="h-3.5 w-3.5" />
-                <span>10 Sudut Foto Standar</span>
-              </TabsTrigger>
-            </TabsList>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            {/* Left Column: 10-Angle Photo Checklist */}
+            <div className="space-y-3 lg:col-span-6">
+              <div className="flex items-center gap-2 border-b border-border pb-2.5">
+                <Camera className="h-4 w-4 text-primary" />
+                <h3 className="text-sm font-semibold text-foreground">
+                  Daftar 10 Sudut Foto Standar Unit
+                </h3>
+              </div>
 
-            <TabsContent value="faq" className="mt-4 space-y-2.5">
-              {WHATSAPP_REPLY_SCRIPTS.map((item) => {
-                const isOpen = openFaqId === item.id;
-                return (
-                  <div
-                    key={item.id}
-                    className="rh-panel-recessed overflow-hidden rounded-xl"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaqId(isOpen ? "" : item.id)}
-                      aria-expanded={isOpen}
-                      className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-semibold text-foreground transition-colors hover:text-primary"
-                    >
-                      <span>{item.scenario}</span>
-                      <ChevronDown
-                        className={cn(
-                          "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
-                          isOpen && "rotate-180 text-primary"
-                        )}
-                      />
-                    </button>
-
-                    {isOpen && (
-                      <div className="border-t border-border bg-card/80 px-4 py-4 text-xs leading-relaxed text-foreground/90">
-                        <p className="whitespace-pre-line">{item.reply}</p>
-                        <div className="mt-3.5 flex justify-end">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              void copyToClipboard(
-                                item.reply,
-                                `wa-reply-${item.id}`,
-                                "Skrip balasan WhatsApp"
-                              )
-                            }
-                            className="h-8 gap-1.5 px-3 text-xs font-medium"
-                          >
-                            {copiedKey === `wa-reply-${item.id}` ? (
-                              <Check className="h-3.5 w-3.5 text-primary" />
-                            ) : (
-                              <Copy className="h-3.5 w-3.5 text-primary" />
-                            )}
-                            <span>
-                              {copiedKey === `wa-reply-${item.id}`
-                                ? "Balasan Tersalin"
-                                : "Salin Balasan"}
-                            </span>
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </TabsContent>
-
-            <TabsContent value="angles" className="mt-4">
-              <ol className="grid gap-3 sm:grid-cols-2">
+              <ol className="space-y-2.5">
                 {TEN_PHOTO_ANGLES.map((angle) => (
                   <li
                     key={angle.number}
-                    className="rh-panel-recessed flex items-start gap-3 rounded-xl p-3.5"
+                    className="rh-panel-recessed flex items-start gap-3 rounded-xl p-3"
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-primary/40 bg-primary/10 font-mono text-xs font-bold tabular-nums text-primary">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-primary/40 bg-primary/10 font-mono text-[11px] font-bold tabular-nums text-primary">
                       {angle.number}
                     </span>
                     <div className="space-y-0.5">
-                      <p className="text-sm font-semibold text-foreground">
+                      <p className="text-xs font-semibold text-foreground">
                         {angle.title}
                       </p>
-                      <p className="text-xs leading-relaxed text-muted-foreground">
+                      <p className="text-[11px] leading-relaxed text-muted-foreground">
                         {angle.detail}
                       </p>
                     </div>
                   </li>
                 ))}
               </ol>
-            </TabsContent>
-          </Tabs>
+            </div>
+
+            {/* Right Column: Human WhatsApp Reply Scripts */}
+            <div className="space-y-3 lg:col-span-6">
+              <div className="flex items-center gap-2 border-b border-border pb-2.5">
+                <MessageSquareText className="h-4 w-4 text-primary" />
+                <h3 className="text-sm font-semibold text-foreground">
+                  Skrip Balas Chat WhatsApp
+                </h3>
+              </div>
+
+              <div className="space-y-2.5">
+                {WHATSAPP_REPLY_SCRIPTS.map((item) => {
+                  const isOpen = openFaqId === item.id;
+                  return (
+                    <div
+                      key={item.id}
+                      className="rh-panel-recessed overflow-hidden rounded-xl"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqId(isOpen ? "" : item.id)}
+                        aria-expanded={isOpen}
+                        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-semibold text-foreground transition-colors hover:text-primary sm:text-sm"
+                      >
+                        <span>{item.scenario}</span>
+                        <ChevronDown
+                          className={cn(
+                            "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
+                            isOpen && "rotate-180 text-primary"
+                          )}
+                        />
+                      </button>
+
+                      {isOpen && (
+                        <div className="border-t border-border bg-card/80 px-4 py-4 text-xs leading-relaxed text-foreground/90">
+                          <p className="whitespace-pre-line">{item.reply}</p>
+                          <div className="mt-3.5 flex justify-end">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                void copyToClipboard(
+                                  item.reply,
+                                  `wa-reply-${item.id}`,
+                                  "Skrip balasan WhatsApp"
+                                )
+                              }
+                              className="h-8 gap-1.5 px-3 text-xs font-medium"
+                            >
+                              {copiedKey === `wa-reply-${item.id}` ? (
+                                <Check className="h-3.5 w-3.5 text-primary" />
+                              ) : (
+                                <Copy className="h-3.5 w-3.5 text-primary" />
+                              )}
+                              <span>
+                                {copiedKey === `wa-reply-${item.id}`
+                                  ? "Balasan Tersalin"
+                                  : "Salin Balasan"}
+                              </span>
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>

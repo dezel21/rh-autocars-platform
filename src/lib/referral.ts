@@ -1,6 +1,7 @@
 export const REFERRAL_COOKIE_NAME = "rh_ref_code";
 export const REFERRAL_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
 export const DEFAULT_REFERRAL_CODE = "DIRECT";
+export const REFERRAL_RESET_CODES = new Set(["DIRECT", "CLEAR"]);
 export const DEFAULT_SHOWROOM_WA_NUMBER = "6281200000000";
 
 const idrFormatter = new Intl.NumberFormat("id-ID", {
@@ -28,15 +29,28 @@ export function sanitizeReferralCode(raw?: string | null): string | null {
 }
 
 /**
+ * Returns true when ?ref=DIRECT or ?ref=CLEAR is passed to reset attribution.
+ */
+export function isReferralResetCode(raw?: string | null): boolean {
+  const cleaned = sanitizeReferralCode(raw);
+  return cleaned !== null && REFERRAL_RESET_CODES.has(cleaned);
+}
+
+/**
  * Normalizes a referral code into uppercase A-Z0-9 (max 20 chars),
- * falling back to "DIRECT" when empty or invalid.
+ * falling back to "DIRECT" when empty, invalid, or a reset keyword ("CLEAR").
  */
 export function normalizeReferralCode(raw?: string | null): string {
-  return sanitizeReferralCode(raw) ?? DEFAULT_REFERRAL_CODE;
+  const cleaned = sanitizeReferralCode(raw);
+  if (!cleaned || REFERRAL_RESET_CODES.has(cleaned)) {
+    return DEFAULT_REFERRAL_CODE;
+  }
+  return cleaned;
 }
 
 /**
  * Reads and normalizes `rh_ref_code` from a Cookie header or document.cookie string.
+ * Always defaults to "DIRECT" when no valid cookie is present.
  */
 export function readReferralCodeFromCookieHeader(
   cookieHeader?: string | null
