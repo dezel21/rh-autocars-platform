@@ -20,21 +20,23 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/90 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Brand Identity: Enlarged Logo + RH AUTOCARS Typography */}
+        {/* Brand Identity: Transparent Logo + RH AUTOCARS Typography */}
         <Link
           href="/"
           className="group flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="RH Autocars Solo — Beranda"
         >
-          <span className="inline-flex items-center rounded-lg bg-zinc-950 px-3 py-1.5 transition-transform duration-200 group-hover:opacity-95 dark:rounded-none dark:bg-transparent dark:px-0 dark:py-0">
-            <Image
-              src="/images/logo-rh-autocars.webp"
-              alt="Logo RH Autocars Solo"
-              width={168}
-              height={46}
-              priority
-              className="h-9 w-auto object-contain sm:h-10"
-            />
+          <span className="inline-flex items-center justify-center rounded-lg bg-zinc-950 px-2.5 py-1 transition-opacity duration-200 group-hover:opacity-95 dark:rounded-none dark:bg-transparent dark:px-0 dark:py-0">
+            <span className="relative flex h-9 w-[112px] items-center justify-center overflow-hidden sm:h-10 sm:w-[124px]">
+              <Image
+                src="/images/logo-rh-new.png"
+                alt="Logo RH Autocars Solo"
+                width={150}
+                height={150}
+                priority
+                className="h-[136px] w-[136px] max-w-none object-contain sm:h-[150px] sm:w-[150px]"
+              />
+            </span>
           </span>
           <div className="flex flex-col border-l border-border pl-3">
             <span className="text-sm font-bold leading-none tracking-tight text-foreground sm:text-base">
@@ -84,7 +86,7 @@ export function Navbar() {
             )}
           >
             <LogIn className="h-4 w-4 text-primary" />
-            <span>Masuk Staf</span>
+            <span>Portal Staf</span>
           </Link>
         </div>
 
@@ -146,7 +148,7 @@ export function Navbar() {
                 )}
               >
                 <LogIn className="h-4 w-4 text-primary" />
-                <span>Masuk Staf</span>
+                <span>Portal Staf</span>
               </Link>
             </div>
           </nav>

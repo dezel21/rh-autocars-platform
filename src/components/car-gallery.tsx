@@ -49,7 +49,7 @@ export function CarGallery({ images, title, status }: CarGalleryProps) {
   return (
     <div className="space-y-3">
       {/* Main Image Stage */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-border bg-zinc-950">
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-border bg-zinc-100 dark:bg-zinc-950">
         <Image
           src={activeImage.url}
           alt={`${title} — Foto ${safeIndex + 1}`}
@@ -115,7 +115,7 @@ export function CarGallery({ images, title, status }: CarGalleryProps) {
                 aria-label={`Tampilkan foto ${index + 1} dari ${galleryItems.length}`}
                 onClick={() => setActiveIndex(index)}
                 className={cn(
-                  "relative aspect-[16/10] overflow-hidden rounded-lg border bg-zinc-950 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative aspect-[16/10] overflow-hidden rounded-lg border bg-zinc-100 dark:bg-zinc-950 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isActive
                     ? "border-primary ring-2 ring-primary/30"
                     : "border-border opacity-70 hover:opacity-100"

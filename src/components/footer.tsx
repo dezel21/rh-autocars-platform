@@ -4,20 +4,22 @@ import { Clock, Info, MapPin, Phone } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-card text-card-foreground">
+    <footer className="border-t border-border bg-zinc-100/80 text-foreground dark:bg-zinc-950">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Column 1: Brand Identity & Showroom Summary */}
           <div className="space-y-4 md:col-span-5">
             <Link href="/" className="inline-flex items-center gap-3">
-              <span className="inline-flex items-center rounded-lg bg-zinc-950 px-3 py-1.5 dark:rounded-none dark:bg-transparent dark:px-0 dark:py-0">
-                <Image
-                  src="/images/logo-rh-autocars.webp"
-                  alt="Logo RH Autocars Solo"
-                  width={136}
-                  height={38}
-                  className="h-8 w-auto object-contain"
-                />
+              <span className="inline-flex items-center justify-center rounded-lg bg-zinc-950 px-2.5 py-1 dark:rounded-none dark:bg-transparent dark:px-0 dark:py-0">
+                <span className="relative flex h-8 w-[104px] items-center justify-center overflow-hidden">
+                  <Image
+                    src="/images/logo-rh-new.png"
+                    alt="Logo RH Autocars Solo"
+                    width={128}
+                    height={128}
+                    className="h-[126px] w-[126px] max-w-none object-contain"
+                  />
+                </span>
               </span>
               <div className="flex flex-col border-l border-border pl-3">
                 <span className="text-sm font-bold leading-none tracking-tight text-foreground">
@@ -31,15 +33,15 @@ export function Footer() {
 
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               Showroom mobil bekas kelas atas di Solo dan Karanganyar. Setiap
-              unit melewati pengecekan 6 sektor, kelengkapan STNK dan BPKB
-              terverifikasi, serta simulasi kredit yang transparan.
+              unit ready stock melewati pengecekan 6 sektor, dokumen STNK dan
+              BPKB terverifikasi, serta simulasi kredit transparan.
             </p>
           </div>
 
           {/* Column 2: Quick Navigation & Staff Portal */}
           <div className="space-y-3 text-sm md:col-span-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-              Navigasi &amp; Portal
+              Navigasi Cepat
             </h2>
             <ul className="space-y-2 text-muted-foreground">
               <li>
@@ -47,7 +49,7 @@ export function Footer() {
                   href="/#katalog"
                   className="transition-colors hover:text-foreground"
                 >
-                  Katalog Unit Tersedia
+                  Katalog Ready Stock
                 </Link>
               </li>
               <li>
@@ -55,7 +57,7 @@ export function Footer() {
                   href="/#arsip-terjual"
                   className="transition-colors hover:text-foreground"
                 >
-                  Arsip Serah Terima Unit
+                  Dokumentasi Serah Terima
                 </Link>
               </li>
               <li>
@@ -63,7 +65,7 @@ export function Footer() {
                   href="/#lokasi"
                   className="transition-colors hover:text-foreground"
                 >
-                  Profil &amp; Lokasi Showroom
+                  Lokasi Showroom
                 </Link>
               </li>
               <li>
@@ -71,7 +73,7 @@ export function Footer() {
                   href="/login"
                   className="transition-colors hover:text-primary"
                 >
-                  Masuk Portal Staf &amp; Promotor
+                  Portal Staf
                 </Link>
               </li>
             </ul>
@@ -101,7 +103,7 @@ export function Footer() {
               </p>
             </div>
 
-            <div className="flex items-start gap-2 rounded-lg border border-border bg-background/70 p-3 text-xs leading-relaxed text-muted-foreground">
+            <div className="flex items-start gap-2 rounded-lg border border-border bg-background/80 p-3 text-xs leading-relaxed text-muted-foreground">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
               <span>
                 Catatan demo: Data unit, plat nomor fiktif (AD 1001 XX–AD 1099

@@ -20,7 +20,6 @@ export interface CatalogFilterValues {
   brand: string;
   transmission: string;
   fuelType: string;
-  status: string;
   minPrice: string;
   maxPrice: string;
   sort: string;
@@ -43,13 +42,6 @@ const FUEL_OPTIONS: Record<string, string> = {
   PETROL: "Bensin",
   DIESEL: "Diesel",
   HYBRID: "Hybrid",
-};
-
-const STATUS_OPTIONS: Record<string, string> = {
-  ALL: "Semua Status",
-  AVAILABLE: "Tersedia",
-  BOOKED: "Booked",
-  SOLD: "Terjual",
 };
 
 const SORT_OPTIONS: Record<string, string> = {
@@ -111,7 +103,6 @@ export function CarFilters({
     initialFilters.brand !== "ALL",
     initialFilters.transmission !== "ALL",
     initialFilters.fuelType !== "ALL",
-    initialFilters.status !== "ALL",
     initialFilters.minPrice !== "",
     initialFilters.maxPrice !== "",
     initialFilters.sort !== "newest",
@@ -120,6 +111,7 @@ export function CarFilters({
   const updateParams = React.useCallback(
     (updates: Record<string, string | null>) => {
       const params = new URLSearchParams(searchParams.toString());
+      params.delete("status");
 
       for (const [key, value] of Object.entries(updates)) {
         if (key === "fuelType") {
@@ -160,7 +152,6 @@ export function CarFilters({
     const parsedMin = minDigits ? Number(minDigits) : null;
     const parsedMax = maxDigits ? Number(maxDigits) : null;
 
-    // Auto-swap if user entered min > max
     if (parsedMin && parsedMax && parsedMin > parsedMax) {
       updateParams({
         minPrice: String(parsedMax),
@@ -199,7 +190,7 @@ export function CarFilters({
   }, [brands]);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 md:p-6">
+    <div className="rounded-2xl border border-border bg-card p-5 text-card-foreground md:p-6">
       {/* Row 1: Keyword Search + Sort + Mobile Toggle */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <form
@@ -213,7 +204,7 @@ export function CarFilters({
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
               placeholder="Cari merek, model, varian, atau tahun (mis. Innova Diesel 2022)"
-              aria-label="Cari unit mobil"
+              aria-label="Cari unit mobil ready stock"
               className="h-11 pl-10 pr-9"
             />
             {queryText && (
@@ -291,8 +282,8 @@ export function CarFilters({
           mobileDrawerOpen ? "block" : "hidden lg:block"
         )}
       >
-        {/* Row 2: Brand, Transmission, Fuel Type, Status */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Row 2: Brand, Transmission, Fuel Type (Ready Stock Only) */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Select
             value={initialFilters.brand}
             onValueChange={(value) => {
@@ -362,33 +353,10 @@ export function CarFilters({
               ))}
             </SelectContent>
           </Select>
-
-          <Select
-            value={initialFilters.status}
-            onValueChange={(value) => {
-              if (value) updateParams({ status: value });
-            }}
-          >
-            <SelectTrigger
-              className="h-10 w-full"
-              aria-label="Filter status unit"
-            >
-              <SelectValue>
-                {STATUS_OPTIONS[initialFilters.status] ?? STATUS_OPTIONS.ALL}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(STATUS_OPTIONS).map(([val, label]) => (
-                <SelectItem key={val} value={val}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
         </div>
 
         {/* Row 3: Manual Min/Max Price Inputs + Quick Presets */}
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-background/60 p-3.5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-background/70 p-3.5 lg:flex-row lg:items-end lg:justify-between">
           <form
             onSubmit={handleApplyPriceRange}
             className="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-12 sm:items-end"
@@ -487,14 +455,14 @@ export function CarFilters({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3.5 text-xs text-muted-foreground">
         <p className="tabular-nums">
           {isPending ? (
-            <span>Memperbarui katalog...</span>
+            <span>Memperbarui katalog ready stock...</span>
           ) : (
             <>
               Menampilkan{" "}
               <span className="font-semibold text-foreground">
                 {totalResults}
               </span>{" "}
-              unit kendaraan
+              unit ready stock
             </>
           )}
         </p>

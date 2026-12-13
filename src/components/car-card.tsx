@@ -69,7 +69,7 @@ export function CarCard({ car }: { car: CarCardItem }) {
         )}
       >
         {/* Vehicle Cover Image */}
-        <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border bg-zinc-950">
+        <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border bg-zinc-100 dark:bg-zinc-950">
           <Image
             src={coverImage}
             alt={car.title}
