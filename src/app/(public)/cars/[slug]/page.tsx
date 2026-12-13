@@ -44,7 +44,6 @@ import {
   cn,
   estimateStartingMonthlyInstallment,
   formatCarStatus,
-  formatConditionGrade,
   formatEngineCc,
   formatFuelType,
   formatIDR,
@@ -108,12 +107,12 @@ export async function generateMetadata({
   }
 
   const priceText = formatIDR(car.price);
-  const gradeText = car.inspectionReport
-    ? `Grade ${formatConditionGrade(car.inspectionReport.overallGrade)}`
-    : "Lulus Inspeksi 6 Sektor";
+  const conditionText = car.inspectionReport
+    ? "Kondisi terverifikasi bebas tabrak dan banjir"
+    : "Unit siap pakai terverifikasi";
 
   const title = `${car.title} (${car.year}) — ${priceText}`;
-  const description = `${car.title} tahun ${car.year}, ${formatMileage(car.mileageKm)}, ${formatTransmission(car.transmission)}, ${formatFuelType(car.fuelType)}. ${gradeText}, lokasi ${car.locationCity}. Harga tunai ${priceText}.`;
+  const description = `${car.title} tahun ${car.year}, ${formatMileage(car.mileageKm)}, ${formatTransmission(car.transmission)}, ${formatFuelType(car.fuelType)}. ${conditionText}, lokasi ${car.locationCity}. Harga tunai ${priceText}.`;
 
   const primaryImageUrl = resolveAbsoluteUrl(
     car.images[0]?.url ?? "/images/cars/showroom-interior.svg"
@@ -245,9 +244,9 @@ export default async function CarDetailPage({
   ];
 
   return (
-    <div className="bg-background">
+    <div>
       {/* Top Breadcrumb & Title Bar */}
-      <section className="border-b border-border bg-card">
+      <section className="border-b border-zinc-200/90 bg-white/90 dark:border-zinc-800/90 dark:bg-[#0E0E12]/90">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
@@ -290,10 +289,7 @@ export default async function CarDetailPage({
                     className="gap-1.5 rounded-md border-primary/40 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary"
                   >
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    <span className="tabular-nums">
-                      Grade{" "}
-                      {formatConditionGrade(car.inspectionReport.overallGrade)}
-                    </span>
+                    <span>Unit Terverifikasi</span>
                   </Badge>
                 )}
 
@@ -338,7 +334,7 @@ export default async function CarDetailPage({
             />
 
             {/* Core Specifications Grid */}
-            <Card className="border-border bg-card">
+            <Card className="rh-card-surface">
               <CardHeader className="border-b border-border pb-4">
                 <CardTitle className="text-lg font-semibold tracking-tight">
                   Spesifikasi Utama
@@ -354,7 +350,7 @@ export default async function CarDetailPage({
                     return (
                       <div
                         key={item.label}
-                        className="rounded-lg border border-border bg-background p-3.5"
+                        className="rh-panel-recessed rounded-lg p-3.5"
                       >
                         <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
                           <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
@@ -377,7 +373,7 @@ export default async function CarDetailPage({
             </Card>
 
             {/* Vehicle Description */}
-            <Card className="border-border bg-card">
+            <Card className="rh-card-surface">
               <CardHeader className="border-b border-border pb-4">
                 <CardTitle className="text-lg font-semibold tracking-tight">
                   Deskripsi Unit
@@ -390,19 +386,19 @@ export default async function CarDetailPage({
               </CardContent>
             </Card>
 
-            {/* 6-Sector Inspection Card */}
+            {/* Qualitative Vehicle Condition Card */}
             {car.inspectionReport ? (
               <InspectionCard report={car.inspectionReport} />
             ) : (
-              <Card className="border-border bg-card">
+              <Card className="rh-card-surface">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base">
                     <ShieldCheck className="h-4 w-4 text-primary" />
-                    Laporan Inspeksi 6 Sektor
+                    Kelayakan &amp; Kondisi Unit
                   </CardTitle>
                   <CardDescription>
-                    Hasil inspeksi detail untuk unit ini sedang diperbarui oleh
-                    tim teknis showroom.
+                    Ringkasan pengecekan kondisi unit ini sedang diperbarui oleh
+                    tim showroom.
                   </CardDescription>
                 </CardHeader>
               </Card>
@@ -412,7 +408,7 @@ export default async function CarDetailPage({
           {/* Right Column: Sticky Pricing, T05 Credit Simulator Slot & T06 WhatsApp CTA Slot */}
           <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
             {/* Price & WhatsApp Inquiry Slot (T06) */}
-            <Card className="border-border bg-card">
+            <Card className="rh-card-surface">
               <CardHeader className="border-b border-border pb-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">

@@ -85,7 +85,7 @@ export function CreditCalculator({
 
   return (
     <Card
-      className="border-border bg-card"
+      className="rh-card-surface"
       data-simulation-summary={result.summaryText}
     >
       <CardHeader className="border-b border-border pb-4">
@@ -113,7 +113,7 @@ export function CreditCalculator({
           <div
             role="radiogroup"
             aria-label="Pilih skema pembiayaan"
-            className="grid grid-cols-2 gap-2 rounded-lg border border-border bg-background p-1"
+            className="rh-panel-recessed grid grid-cols-2 gap-2 rounded-lg p-1"
           >
             {(
               [
@@ -233,7 +233,7 @@ export function CreditCalculator({
         </div>
 
         {/* Simulation Summary Breakdown */}
-        <div className="space-y-3 rounded-lg border border-border bg-background p-4">
+        <div className="rh-panel-recessed space-y-3 rounded-lg p-4">
           <div className="border-b border-border pb-3">
             <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               Estimasi Angsuran / Bulan

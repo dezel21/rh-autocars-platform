@@ -235,7 +235,7 @@ export function WhatsappCtaModal({
           </DialogHeader>
 
           {/* Selected Vehicle Summary */}
-          <div className="rounded-lg border border-border bg-background p-3 text-xs">
+          <div className="rh-panel-recessed rounded-lg p-3 text-xs">
             <p className="font-semibold text-foreground">
               {carTitle} ({carYear})
             </p>
@@ -315,7 +315,7 @@ export function WhatsappCtaModal({
 
             {/* Active Credit Simulation Preview */}
             {simulationSummary && (
-              <div className="rounded-lg border border-border bg-background p-3 text-xs">
+              <div className="rh-panel-recessed rounded-lg p-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
                     <Calculator className="h-3.5 w-3.5 text-primary" />
@@ -368,7 +368,7 @@ export function WhatsappCtaModal({
       </Dialog>
 
       {/* Subtle Session Attribution Indicator */}
-      <div className="flex items-center justify-between rounded-lg border border-border bg-background px-3 py-2 text-xs">
+      <div className="rh-panel-recessed flex items-center justify-between rounded-lg px-3 py-2 text-xs">
         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
           <Tag className="h-3.5 w-3.5 text-primary" />
           <span>Atribusi Sesi</span>

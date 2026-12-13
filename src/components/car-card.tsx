@@ -1,18 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  CarStatus,
-  ConditionGrade,
-  FuelType,
-  Transmission,
-} from "@prisma/client";
+import { CarStatus, FuelType, Transmission } from "@prisma/client";
 import {
   ArrowUpRight,
   Calendar,
   Fuel,
   Gauge,
   Settings2,
-  ShieldCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -20,7 +14,6 @@ import {
   cn,
   estimateStartingMonthlyInstallment,
   formatCarStatus,
-  formatConditionGrade,
   formatFuelType,
   formatIDR,
   formatMileage,
@@ -41,7 +34,6 @@ export interface CarCardItem {
   status: CarStatus;
   isFeatured: boolean;
   primaryImageUrl: string | null;
-  inspectionGrade: ConditionGrade | null;
 }
 
 const STATUS_BADGE_CLASSES: Record<CarStatus, string> = {
@@ -64,7 +56,7 @@ export function CarCard({ car }: { car: CarCardItem }) {
     >
       <Card
         className={cn(
-          "flex h-full flex-col overflow-hidden border border-border bg-card py-0 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md",
+          "rh-card-surface flex h-full flex-col overflow-hidden py-0 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md",
           isSold && "opacity-85"
         )}
       >
@@ -76,7 +68,7 @@ export function CarCard({ car }: { car: CarCardItem }) {
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className={cn(
-              "object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]",
+              "object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]",
               isSold && "grayscale-[35%]"
             )}
           />
@@ -92,18 +84,6 @@ export function CarCard({ car }: { car: CarCardItem }) {
               {formatCarStatus(car.status)}
             </Badge>
           </div>
-
-          {/* Top-Right Inspection Grade Badge */}
-          {car.inspectionGrade && (
-            <div className="absolute top-3 right-3">
-              <span className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-950/90 px-2 py-0.5 text-[11px] font-semibold text-zinc-100">
-                <ShieldCheck className="h-3.5 w-3.5 text-amber-500" />
-                <span className="tabular-nums">
-                  Grade {formatConditionGrade(car.inspectionGrade)}
-                </span>
-              </span>
-            </div>
-          )}
         </div>
 
         {/* Vehicle Details */}

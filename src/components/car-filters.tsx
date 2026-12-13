@@ -190,7 +190,7 @@ export function CarFilters({
   }, [brands]);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 text-card-foreground md:p-6">
+    <div className="rh-card-surface rounded-2xl p-5 md:p-6">
       {/* Row 1: Keyword Search + Sort + Mobile Toggle */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <form
@@ -356,7 +356,7 @@ export function CarFilters({
         </div>
 
         {/* Row 3: Manual Min/Max Price Inputs + Quick Presets */}
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-background/70 p-3.5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="rh-panel-recessed flex flex-col gap-3 rounded-xl p-3.5 lg:flex-row lg:items-end lg:justify-between">
           <form
             onSubmit={handleApplyPriceRange}
             className="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-12 sm:items-end"

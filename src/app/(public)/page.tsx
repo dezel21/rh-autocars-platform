@@ -31,7 +31,6 @@ import {
 } from "@/lib/referral";
 import {
   cn,
-  formatConditionGrade,
   formatIDR,
   formatShortDate,
 } from "@/lib/utils";
@@ -46,7 +45,7 @@ interface HomePageProps {
 
 interface DeliveryProofItem {
   id: string;
-  slug: string | null;
+  slug: string;
   title: string;
   year: number;
   plateCode: string;
@@ -55,44 +54,16 @@ interface DeliveryProofItem {
   handoverDateLabel: string;
   buyerLabel: string;
   note: string;
-  gradeLabel: string | null;
 }
 
 const VALID_TRANSMISSIONS = new Set<string>(Object.values(Transmission));
 const VALID_FUEL_TYPES = new Set<string>(Object.values(FuelType));
 const VALID_SORTS = new Set(["newest", "price_asc", "price_desc", "mileage_asc"]);
 
-const SYNTHETIC_DELIVERY_PROOFS: DeliveryProofItem[] = [
-  {
-    id: "delivery-proof-1",
-    slug: null,
-    title: "Toyota Innova Reborn 2.4 G Diesel AT",
-    year: 2021,
-    plateCode: "AD 1011 XX",
-    imageUrl: "/images/cars/innova-reborn-exterior.svg",
-    handoverLocationLabel: "Serah Terima Unit • Karanganyar & Solo",
-    handoverDateLabel: "Nov 2026",
-    buyerLabel: "Bpk. Hendra — Karanganyar",
-    note: "Serah terima kredit 48 bulan; STNK, BPKB, dan faktur lengkap terverifikasi.",
-    gradeLabel: "A",
-  },
-  {
-    id: "delivery-proof-2",
-    slug: null,
-    title: "Mitsubishi Pajero Sport Exceed 4x2 AT",
-    year: 2021,
-    plateCode: "AD 1012 XX",
-    imageUrl: "/images/cars/pajero-dakar-exterior.svg",
-    handoverLocationLabel: "Serah Terima Unit • Sukoharjo & Sekitarnya",
-    handoverDateLabel: "Okt 2026",
-    buyerLabel: "Bpk. Agus — Sukoharjo",
-    note: "Pembelian tunai setelah cek fisik bersama mekanik; lulus inspeksi 6 sektor.",
-    gradeLabel: "A+",
-  },
-];
-
 const SYNTHETIC_DB_BUYER_LABELS = [
   "Ibu Ratna — Surakarta",
+  "Bpk. Hendra — Karanganyar",
+  "Bpk. Agus — Sukoharjo",
   "Bpk. Dimas — Boyolali",
   "Bpk. Prasetyo — Klaten",
 ] as const;
@@ -259,10 +230,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     status: car.status,
     isFeatured: car.isFeatured,
     primaryImageUrl: car.images[0]?.url ?? null,
-    inspectionGrade: car.inspectionReport?.overallGrade ?? null,
   }));
 
-  const dbSoldDeliveries: DeliveryProofItem[] = soldCarsRaw.map((car, idx) => ({
+  const deliveryProofs: DeliveryProofItem[] = soldCarsRaw.map((car, idx) => ({
     id: car.id,
     slug: car.slug,
     title: car.title,
@@ -274,24 +244,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     buyerLabel:
       SYNTHETIC_DB_BUYER_LABELS[idx % SYNTHETIC_DB_BUYER_LABELS.length],
     note: `Unit terjual di kisaran ${formatIDR(car.price)} dengan kelengkapan STNK, BPKB, dan faktur asli.`,
-    gradeLabel: car.inspectionReport
-      ? formatConditionGrade(car.inspectionReport.overallGrade)
-      : null,
   }));
-
-  const deliveryProofs: DeliveryProofItem[] =
-    dbSoldDeliveries.length >= 3
-      ? dbSoldDeliveries
-      : [...dbSoldDeliveries, ...SYNTHETIC_DELIVERY_PROOFS].slice(0, 3);
 
   const brands = distinctBrandsRaw.map((item) => item.brand);
 
   const availableCount =
     statusCounts.find((s) => s.status === CarStatus.AVAILABLE)?._count._all ??
     0;
-  const soldDbCount =
+  const soldDisplayCount =
     statusCounts.find((s) => s.status === CarStatus.SOLD)?._count._all ?? 0;
-  const soldDisplayCount = Math.max(soldDbCount, deliveryProofs.length);
 
   const initialFilters: CatalogFilterValues = {
     q,
@@ -311,60 +272,43 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   )}`;
 
   return (
-    <div className="bg-background">
-      {/* Adaptive Hero Stage with Transparent Logo Watermark */}
-      <section className="mx-auto max-w-7xl px-4 pt-6 pb-4 sm:px-6 sm:pt-8 lg:px-8">
-        <div className="animate-rh-fade relative overflow-hidden rounded-2xl border border-zinc-200 bg-white p-7 text-zinc-950 shadow-xs sm:p-10 md:p-12 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50 dark:shadow-none">
-          {/* Background Watermark Logo */}
+    <div>
+      {/* Clean Monochrome + Gold Hero Stage */}
+      <section className="mx-auto max-w-7xl px-4 pt-7 pb-4 sm:px-6 sm:pt-9 lg:px-8">
+        <div className="animate-rh-fade rh-card-surface relative overflow-hidden rounded-2xl p-7 sm:p-10 md:p-12">
+          {/* Thin Metallic Amber-Silver Top Hairline */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center justify-end overflow-hidden select-none"
-          >
-            <div className="relative -mr-6 h-[320px] w-[320px] sm:-mr-4 sm:h-[440px] sm:w-[440px] lg:mr-2 lg:h-[520px] lg:w-[520px]">
-              <Image
-                src="/images/logo-rh-new.png"
-                alt=""
-                fill
-                priority
-                sizes="(max-width: 768px) 320px, 520px"
-                className="object-contain opacity-[0.11] blur-[1.5px] brightness-[0.82] contrast-125 dark:opacity-[0.14] dark:brightness-100 dark:contrast-100"
-              />
-            </div>
-          </div>
-
-          {/* Adaptive Subtle Amber & Surface Blend */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(245,158,11,0.10),transparent_58%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(245,158,11,0.11),transparent_58%)]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-500/50 to-transparent"
           />
+
+          {/* Subtle Warm Amber Spotlight */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-white/35 to-white/90 dark:from-zinc-950/20 dark:via-zinc-950/50 dark:to-zinc-950/95"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(245,158,11,0.09),transparent_58%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(245,158,11,0.11),transparent_58%)]"
           />
 
           {/* Foreground Hero Content */}
           <div className="relative z-10 flex flex-col gap-8">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {/* Contrast Dark Emblem Pill (Consistent in Light & Dark) */}
+                  <span className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold tracking-wider text-zinc-100 uppercase">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                    <span>RH Autocars Solo</span>
+                  </span>
                   <Badge
                     variant="outline"
-                    className="gap-1.5 border-amber-600/35 bg-zinc-50/90 text-zinc-900 dark:border-amber-500/40 dark:bg-zinc-900/80 dark:text-zinc-100"
+                    className="gap-1.5 border-zinc-300 bg-zinc-100 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                   >
                     <MapPin className="h-3.5 w-3.5 text-primary" />
-                    <span>Showroom Solo &bull; Jawa Tengah</span>
-                  </Badge>
-                  <Badge
-                    variant="secondary"
-                    className="gap-1.5 border border-zinc-200 bg-zinc-100/90 text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-200"
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                    <span>Standar Inspeksi 6 Sektor</span>
+                    <span>Surakarta &bull; Colomadu</span>
                   </Badge>
                 </div>
 
                 <h1 className="text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl lg:text-[2.65rem] lg:leading-[1.15] dark:text-zinc-50">
-                  RH Autocars Solo — Specialist Premium Cars Dealership
+                  Specialist Premium Cars Dealership di Solo
                 </h1>
 
                 <p className="max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-300">
@@ -378,7 +322,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                     href="/#katalog"
                     className={cn(
                       buttonVariants({ size: "lg" }),
-                      "h-11 px-5 font-semibold"
+                      "h-11 px-5 font-semibold transition-colors duration-300 ease-out"
                     )}
                   >
                     <span>Jelajahi Ready Stock</span>
@@ -388,7 +332,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                     href="/#lokasi"
                     className={cn(
                       buttonVariants({ variant: "outline", size: "lg" }),
-                      "h-11 border-zinc-300 bg-white/85 px-5 text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:hover:text-white"
+                      "h-11 border-zinc-300 bg-white px-5 text-zinc-900 transition-colors duration-300 ease-out hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:hover:text-white"
                     )}
                   >
                     <MapPin className="h-4 w-4 text-primary" />
@@ -397,21 +341,21 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 </div>
               </div>
 
-              {/* Adaptive Live Inventory & Track Record Summary */}
-              <div className="flex items-center gap-5 self-start rounded-xl border border-zinc-200 bg-zinc-50/95 px-5 py-3.5 lg:self-end dark:border-zinc-800 dark:bg-zinc-900/80">
-                <div className="border-r border-zinc-200 pr-5 dark:border-zinc-800">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    Unit Tersedia
+              {/* Clean 2-Metric KPI Strip (Ready Stock & Unit Terjual) */}
+              <div className="rh-panel-recessed grid w-full grid-cols-2 divide-x divide-zinc-200 rounded-xl px-2 py-3.5 sm:w-auto lg:self-end dark:divide-zinc-800">
+                <div className="px-5 text-left">
+                  <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    Ready Stock
                   </p>
                   <p className="mt-1 text-2xl font-bold tabular-nums text-primary">
                     {availableCount}
                   </p>
                 </div>
-                <div>
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <div className="px-5 text-left">
+                  <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
                     Unit Terjual
                   </p>
-                  <p className="mt-1 text-2xl font-bold tabular-nums text-zinc-950 dark:text-zinc-100">
+                  <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">
                     {soldDisplayCount}
                   </p>
                 </div>
@@ -419,7 +363,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </div>
 
             {/* 3 Showroom Commitment Points */}
-            <div className="grid grid-cols-1 gap-4 border-t border-zinc-200 pt-6 md:grid-cols-3 dark:border-zinc-800/90">
+            <div className="grid grid-cols-1 gap-4 border-t border-zinc-200 pt-6 md:grid-cols-3 dark:border-zinc-800">
               <div className="flex items-start gap-3">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <div>
@@ -503,8 +447,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             ))}
           </div>
         ) : (
-          <div className="mt-7 flex flex-col items-center justify-center rounded-2xl border border-border bg-card px-6 py-16 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-background">
+          <div className="rh-card-surface mt-7 flex flex-col items-center justify-center rounded-2xl px-6 py-16 text-center">
+            <div className="rh-panel-recessed flex h-12 w-12 items-center justify-center rounded-xl">
               <CarFront className="h-5 w-5 text-primary" />
             </div>
             <h3 className="mt-4 text-base font-semibold text-foreground">
@@ -533,7 +477,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <section
         id="arsip-terjual"
         aria-labelledby="arsip-terjual-heading"
-        className="scroll-mt-20 border-t border-border bg-muted/40 py-14 dark:bg-card/40"
+        className="scroll-mt-20 border-t border-zinc-200/90 bg-zinc-200/35 py-14 dark:border-zinc-800/80 dark:bg-[#0C0C10]/70"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -549,23 +493,27 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               </h2>
             </div>
             <p className="max-w-md text-xs leading-relaxed text-muted-foreground sm:text-right">
-              Rekam jejak unit berstatus terjual yang telah diserahterimakan
-              kepada pembeli area Solo Raya (data simulasi portofolio).
+              Klik kartu serah terima untuk melihat arsip detail spesifikasi dan
+              kelayakan unit yang telah terjual di area Solo Raya.
             </p>
           </div>
 
           <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {deliveryProofs.map((item) => {
-              const cardContent = (
-                <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md">
-                  {/* Top Photo with SERAH TERIMA • SOLD Badge & Bottom Overlay */}
-                  <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-border bg-zinc-100 dark:bg-zinc-950">
+            {deliveryProofs.map((item) => (
+              <Link
+                key={item.id}
+                href={`/cars/${item.slug}`}
+                className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <article className="rh-card-surface group flex h-full flex-col overflow-hidden rounded-xl transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md">
+                  {/* Top Landscape Photo (16:10, Clean Uncropped Framing) */}
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border bg-zinc-100 dark:bg-zinc-950">
                     <Image
                       src={item.imageUrl}
                       alt={`${item.title} (${item.year})`}
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover grayscale-[25%] transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                      className="object-cover object-center grayscale-[20%]"
                     />
 
                     {/* Top-Left Delivery Badge */}
@@ -575,18 +523,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                       </Badge>
                     </div>
 
-                    {/* Top-Right Grade Pill */}
-                    {item.gradeLabel && (
-                      <div className="absolute top-3 right-3">
-                        <span className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-950/90 px-2 py-0.5 text-[11px] font-semibold text-zinc-100 tabular-nums">
-                          <ShieldCheck className="h-3 w-3 text-amber-500" />
-                          Grade {item.gradeLabel}
-                        </span>
-                      </div>
-                    )}
-
                     {/* Bottom Location & Date Overlay */}
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/70 to-transparent px-4 pt-10 pb-3 text-zinc-100">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/70 to-transparent px-4 pt-9 pb-3 text-zinc-100">
                       <p className="text-xs font-medium text-zinc-100">
                         {item.handoverLocationLabel}
                       </p>
@@ -599,21 +537,19 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
                   {/* Bottom Factual Delivery Details */}
                   <div className="flex flex-1 flex-col p-5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-base font-semibold leading-snug text-foreground">
-                        {item.title}{" "}
-                        <span className="font-normal tabular-nums text-muted-foreground">
-                          ({item.year})
-                        </span>
-                      </h3>
-                    </div>
+                    <h3 className="text-base font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+                      {item.title}{" "}
+                      <span className="font-normal tabular-nums text-muted-foreground">
+                        ({item.year})
+                      </span>
+                    </h3>
 
                     <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
                         <UserCheck className="h-3.5 w-3.5 text-primary" />
                         <span>{item.buyerLabel}</span>
                       </span>
-                      <span className="rounded border border-border bg-background px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-muted-foreground">
+                      <span className="rh-panel-recessed rounded px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-muted-foreground">
                         {item.plateCode}
                       </span>
                     </div>
@@ -622,32 +558,19 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                       {item.note}
                     </p>
 
-                    {item.slug && (
-                      <div className="mt-4 border-t border-border pt-3">
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-foreground transition-colors group-hover:text-primary">
-                          <span>Lihat Arsip Inspeksi Unit</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
-                    )}
+                    <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">
+                      <span className="text-muted-foreground">
+                        Arsip Unit Terjual
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-medium text-foreground transition-colors group-hover:text-primary">
+                        <span>Lihat Arsip Detail</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
                   </div>
                 </article>
-              );
-
-              return item.slug ? (
-                <Link
-                  key={item.id}
-                  href={`/cars/${item.slug}`}
-                  className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {cardContent}
-                </Link>
-              ) : (
-                <div key={item.id} className="h-full">
-                  {cardContent}
-                </div>
-              );
-            })}
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -656,12 +579,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <section
         id="lokasi"
         aria-labelledby="lokasi-showroom-heading"
-        className="scroll-mt-20 border-t border-border bg-background py-14"
+        className="scroll-mt-20 border-t border-zinc-200/90 py-14 dark:border-zinc-800/80"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
             {/* Left Column: Profile, Inspection Standard & Direct Contact */}
-            <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 text-card-foreground sm:p-8 lg:col-span-5">
+            <div className="rh-card-surface flex flex-col justify-between rounded-2xl p-6 sm:p-8 lg:col-span-5">
               <div className="space-y-5">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-primary">
@@ -682,7 +605,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                   </p>
                 </div>
 
-                <div className="space-y-3 rounded-xl border border-border bg-background p-4 text-sm">
+                <div className="rh-panel-recessed space-y-3 rounded-xl p-4 text-sm">
                   <div className="flex items-start gap-3">
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                     <div>
@@ -751,7 +674,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </div>
 
             {/* Right Column: Adaptive Embedded Google Maps */}
-            <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground lg:col-span-7">
+            <div className="rh-card-surface flex flex-col overflow-hidden rounded-xl lg:col-span-7">
               <div className="relative min-h-[340px] flex-1 bg-zinc-100 lg:min-h-[420px] dark:bg-zinc-950">
                 <iframe
                   title="Peta Lokasi Showroom RH Autocars Solo — Jl. Adi Sucipto, Colomadu"

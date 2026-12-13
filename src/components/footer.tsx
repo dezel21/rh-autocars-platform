@@ -4,13 +4,13 @@ import { Clock, Info, MapPin, Phone } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-zinc-100/80 text-foreground dark:bg-zinc-950">
+    <footer className="border-t border-zinc-200/90 bg-white/90 text-foreground dark:border-zinc-800/90 dark:bg-[#0C0C0F]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          {/* Column 1: Brand Identity & Showroom Summary */}
+          {/* Column 1: Brand Identity & Showroom Summary (Fixed Zero-Shift Logo Pill) */}
           <div className="space-y-4 md:col-span-5">
             <Link href="/" className="inline-flex items-center gap-3">
-              <span className="inline-flex items-center justify-center rounded-lg bg-zinc-950 px-2.5 py-1 dark:rounded-none dark:bg-transparent dark:px-0 dark:py-0">
+              <span className="flex shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-1.5">
                 <span className="relative flex h-8 w-[104px] items-center justify-center overflow-hidden">
                   <Image
                     src="/images/logo-rh-new.png"
@@ -21,7 +21,7 @@ export function Footer() {
                   />
                 </span>
               </span>
-              <div className="flex flex-col border-l border-border pl-3">
+              <div className="flex flex-col border-l border-zinc-200 pl-3 dark:border-zinc-800">
                 <span className="text-sm font-bold leading-none tracking-tight text-foreground">
                   RH AUTOCARS SOLO
                 </span>
@@ -47,7 +47,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/#katalog"
-                  className="transition-colors hover:text-foreground"
+                  className="transition-colors duration-200 hover:text-foreground"
                 >
                   Katalog Ready Stock
                 </Link>
@@ -55,7 +55,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/#arsip-terjual"
-                  className="transition-colors hover:text-foreground"
+                  className="transition-colors duration-200 hover:text-foreground"
                 >
                   Dokumentasi Serah Terima
                 </Link>
@@ -63,7 +63,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/#lokasi"
-                  className="transition-colors hover:text-foreground"
+                  className="transition-colors duration-200 hover:text-foreground"
                 >
                   Lokasi Showroom
                 </Link>
@@ -71,7 +71,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/login"
-                  className="transition-colors hover:text-primary"
+                  className="transition-colors duration-200 hover:text-primary"
                 >
                   Portal Staf
                 </Link>
@@ -103,7 +103,7 @@ export function Footer() {
               </p>
             </div>
 
-            <div className="flex items-start gap-2 rounded-lg border border-border bg-background/80 p-3 text-xs leading-relaxed text-muted-foreground">
+            <div className="rh-panel-recessed flex items-start gap-2 rounded-lg p-3 text-xs leading-relaxed text-muted-foreground">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
               <span>
                 Catatan demo: Data unit, plat nomor fiktif (AD 1001 XX–AD 1099
@@ -114,7 +114,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-zinc-200/90 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800/90">
           <p className="tabular-nums">
             &copy; {new Date().getFullYear()} RH Autocars Solo. Specialist
             Premium Cars Dealership.
