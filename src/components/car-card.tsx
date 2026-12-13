@@ -64,7 +64,7 @@ export function CarCard({ car }: { car: CarCardItem }) {
     >
       <Card
         className={cn(
-          "flex h-full flex-col overflow-hidden border border-border bg-card py-0 transition-colors hover:border-primary/60",
+          "flex h-full flex-col overflow-hidden border border-border bg-card py-0 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md",
           isSold && "opacity-85"
         )}
       >
@@ -76,7 +76,7 @@ export function CarCard({ car }: { car: CarCardItem }) {
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className={cn(
-              "object-cover transition-transform duration-300 group-hover:scale-[1.02]",
+              "object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]",
               isSold && "grayscale-[35%]"
             )}
           />
