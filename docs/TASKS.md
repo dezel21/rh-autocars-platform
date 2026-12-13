@@ -55,7 +55,7 @@
   - Build create/edit forms for vehicle specs, multi-photo manager, 6-sector inspection scores, and 1-click status switcher (`AVAILABLE` / `BOOKED` / `SOLD`) restricted to `ROLE: ADMIN`.
   - *Commit:* `feat(admin-cars): add vehicle crud, inspection form, and supabase storage upload`
 
-- [ ] **T10: Build Lead Pipeline Management Board (`/dashboard/leads`)**
+- [x] **T10: Build Lead Pipeline Management Board (`/dashboard/leads`)**
   - Display leads filtered by role (Admin sees all; Sales sees own `referralCode` leads).
   - Allow updating lead stage (`NEW` → `CONTACTED` → `SURVEY` → `BOOKED` → `SOLD` / `LOST`) and follow-up notes.
   - *Commit:* `feat(leads): add role-scoped lead pipeline management and stage updates`
