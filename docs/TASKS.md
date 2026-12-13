@@ -60,7 +60,7 @@
   - Allow updating lead stage (`NEW` → `CONTACTED` → `SURVEY` → `BOOKED` → `SOLD` / `LOST`) and follow-up notes.
   - *Commit:* `feat(leads): add role-scoped lead pipeline management and stage updates`
 
-- [ ] **T11: Build Sales & Promotor Toolkit (`/dashboard/toolkit`)**
+- [x] **T11: Build Sales & Promotor Toolkit (`/dashboard/toolkit`)**
   - Implement Personal Referral Link Generator (`?ref=<USER_CODE>`), 1-Click Facebook Marketplace & TikTok Caption Generator (`src/lib/captions.ts`), Client-Side HTML5 Canvas Auto-Watermark Studio (`<WatermarkStudio/>`), and Sales Playbook FAQ accordion.
   - *Commit:* `feat(toolkit): add referral link generator, social copy builder, and canvas watermark tool`
 

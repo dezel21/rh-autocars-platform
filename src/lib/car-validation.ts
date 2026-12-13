@@ -87,7 +87,7 @@ export const carFormSchema = z.object({
   images: z
     .array(carImageInputSchema)
     .min(1, "Tambahkan minimal 1 foto unit.")
-    .max(12, "Maksimal 12 foto per unit."),
+    .max(20, "Maksimal 20 foto per unit."),
   // Qualitative Vehicle Condition Checkpoints (mapped to InspectionReport)
   engineHealthy: z.boolean().default(true),
   undercarriageHealthy: z.boolean().default(true),

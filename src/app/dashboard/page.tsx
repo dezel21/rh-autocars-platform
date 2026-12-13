@@ -35,6 +35,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "@/lib/session";
 import {
   cn,
+  formatDateTimeWIB,
   formatLeadStage,
   formatShortDate,
   formatSourceChannel,
@@ -100,7 +101,7 @@ export default async function DashboardHomePage() {
       }),
       prisma.lead.findMany({
         where: isAdmin ? {} : { salesId: session.userId },
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
         take: 5,
         include: {
           car: {
@@ -532,55 +533,70 @@ export default async function DashboardHomePage() {
 
           <CardContent className="divide-y divide-border p-0">
             {recentLeads.length > 0 ? (
-              recentLeads.map((lead) => (
-                <div
-                  key={lead.id}
-                  className="flex flex-col gap-2.5 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-foreground">
-                        {lead.buyerName || "Calon Pembeli"}
-                      </p>
-                      {lead.buyerCity && (
-                        <span className="text-xs text-muted-foreground">
-                          &bull; {lead.buyerCity}
+              recentLeads.map((lead) => {
+                const wasUpdatedAfterCreation =
+                  lead.updatedAt.getTime() - lead.createdAt.getTime() > 60_000;
+
+                return (
+                  <div
+                    key={lead.id}
+                    className="flex flex-col gap-2.5 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-semibold text-foreground">
+                          {lead.buyerName || "Calon Pembeli"}
+                        </p>
+                        {lead.buyerCity && (
+                          <span className="text-xs text-muted-foreground">
+                            &bull; {lead.buyerCity}
+                          </span>
+                        )}
+                        <span className="rh-panel-recessed rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-foreground">
+                          {lead.referralCodeUsed}
                         </span>
-                      )}
-                      <span className="rh-panel-recessed rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-foreground">
-                        {lead.referralCodeUsed}
-                      </span>
+                      </div>
+
+                      <p className="truncate text-xs text-muted-foreground">
+                        <span className="font-medium text-foreground/90">
+                          {lead.car.title} ({lead.car.year})
+                        </span>{" "}
+                        &bull;{" "}
+                        <span className="font-mono tabular-nums">
+                          {lead.car.plateCode}
+                        </span>{" "}
+                        &bull; {formatSourceChannel(lead.sourceChannel)}
+                      </p>
+
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground tabular-nums">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3 w-3 text-primary" />
+                          <span>
+                            Update: {formatDateTimeWIB(lead.updatedAt)}
+                          </span>
+                        </span>
+                        {wasUpdatedAfterCreation && (
+                          <span>
+                            &bull; Masuk: {formatShortDate(lead.createdAt)}
+                          </span>
+                        )}
+                      </p>
                     </div>
 
-                    <p className="truncate text-xs text-muted-foreground">
-                      <span className="font-medium text-foreground/90">
-                        {lead.car.title} ({lead.car.year})
-                      </span>{" "}
-                      &bull;{" "}
-                      <span className="font-mono tabular-nums">
-                        {lead.car.plateCode}
-                      </span>{" "}
-                      &bull; {formatSourceChannel(lead.sourceChannel)}
-                    </p>
+                    <div className="flex shrink-0 items-center gap-2.5 self-start sm:self-center">
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          "rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+                          LEAD_STAGE_BADGE_CLASSES[lead.stage]
+                        )}
+                      >
+                        {formatLeadStage(lead.stage)}
+                      </Badge>
+                    </div>
                   </div>
-
-                  <div className="flex shrink-0 items-center gap-2.5 self-start sm:self-center">
-                    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
-                      <Clock className="h-3 w-3" />
-                      <span>{formatShortDate(lead.createdAt)}</span>
-                    </span>
-                    <Badge
-                      variant="outline"
-                      className={cn(
-                        "rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                        LEAD_STAGE_BADGE_CLASSES[lead.stage]
-                      )}
-                    >
-                      {formatLeadStage(lead.stage)}
-                    </Badge>
-                  </div>
-                </div>
-              ))
+                );
+              })
             ) : (
               <div className="px-5 py-10 text-center text-sm text-muted-foreground">
                 Belum ada lead masuk untuk akun ini. Bagikan tautan unit dengan

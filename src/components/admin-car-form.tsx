@@ -22,6 +22,7 @@ import {
   createCarAction,
   updateCarAction,
 } from "@/app/dashboard/cars/actions";
+import { ImageCropModal } from "@/components/image-crop-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -40,6 +41,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { CarFormValues } from "@/lib/car-validation";
+import {
+  WATERMARK_POSITION_OPTIONS,
+  type WatermarkPosition,
+} from "@/lib/watermark";
 import { cn } from "@/lib/utils";
 
 interface AdminCarFormProps {
@@ -94,7 +99,8 @@ const STATUS_LABELS: Record<CarFormValues["status"], string> = {
 };
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 12 * 1024 * 1024; // Pre-crop raw photo limit; exported 16:10 webp is < 500 KB
+const MAX_CAR_PHOTOS = 20;
 
 export function AdminCarForm({
   mode,
@@ -108,6 +114,12 @@ export function AdminCarForm({
     initialData ?? DEFAULT_FORM_VALUES
   );
   const [manualImageUrl, setManualImageUrl] = React.useState("");
+  const [applyWatermarkOnUpload, setApplyWatermarkOnUpload] =
+    React.useState(true);
+  const [watermarkPosition, setWatermarkPosition] =
+    React.useState<WatermarkPosition>("bottom-right");
+  const [cropQueue, setCropQueue] = React.useState<File[]>([]);
+  const [cropQueueIndex, setCropQueueIndex] = React.useState(0);
   const [isUploading, setIsUploading] = React.useState(false);
   const [isSaving, setIsSaving] = React.useState(false);
   const [errorSummary, setErrorSummary] = React.useState<string | null>(null);
@@ -125,78 +137,94 @@ export function AdminCarForm({
     }
   };
 
-  const handleFileSelection = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleFileSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.target.files ?? []);
     if (selectedFiles.length === 0) return;
 
-    const remainingSlots = 12 - form.images.length;
+    const remainingSlots = MAX_CAR_PHOTOS - form.images.length;
     if (remainingSlots <= 0) {
-      toast.error("Batas maksimal 12 foto per unit telah tercapai.");
+      toast.error(`Batas maksimal ${MAX_CAR_PHOTOS} foto per unit telah tercapai.`);
+      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
-    const filesToUpload = selectedFiles.slice(0, remainingSlots);
+    const validFiles: File[] = [];
+    for (const file of selectedFiles.slice(0, remainingSlots)) {
+      if (!ALLOWED_TYPES.has(file.type)) {
+        toast.error(`Format ${file.name} tidak didukung`, {
+          description: "Gunakan gambar berformat JPG, PNG, atau WEBP.",
+        });
+        continue;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        toast.error(`Ukuran ${file.name} terlalu besar`, {
+          description: "Pilih file foto sumber di bawah 12 MB.",
+        });
+        continue;
+      }
+      validFiles.push(file);
+    }
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+
+    if (validFiles.length > 0) {
+      setCropQueue(validFiles);
+      setCropQueueIndex(0);
+    }
+  };
+
+  const advanceCropQueue = () => {
+    setCropQueueIndex((prevIdx) => {
+      const nextIdx = prevIdx + 1;
+      if (nextIdx >= cropQueue.length) {
+        setCropQueue([]);
+        return 0;
+      }
+      return nextIdx;
+    });
+  };
+
+  const handleConfirmCroppedUpload = async (croppedFile: File) => {
     setIsUploading(true);
-
-    const uploadedUrls: string[] = [];
-
     try {
-      for (const file of filesToUpload) {
-        if (!ALLOWED_TYPES.has(file.type)) {
-          toast.error(`Format ${file.name} tidak didukung`, {
-            description: "Gunakan gambar berformat JPG, PNG, atau WEBP.",
-          });
-          continue;
-        }
-        if (file.size > MAX_UPLOAD_BYTES) {
-          toast.error(`Ukuran ${file.name} terlalu besar`, {
-            description: "Ukuran maksimal per file adalah 5 MB.",
-          });
-          continue;
-        }
+      const body = new FormData();
+      body.append("file", croppedFile);
 
-        const body = new FormData();
-        body.append("file", file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body,
+      });
 
-        const res = await fetch("/api/upload", {
-          method: "POST",
-          body,
+      const payload = (await res.json()) as { url?: string; error?: string };
+
+      if (!res.ok || !payload.url) {
+        toast.error("Gagal mengunggah foto ke storage", {
+          description: payload.error || "Periksa koneksi storage Supabase.",
         });
-
-        const payload = (await res.json()) as { url?: string; error?: string };
-
-        if (!res.ok || !payload.url) {
-          toast.error(`Gagal unggah ${file.name}`, {
-            description: payload.error || "Periksa koneksi storage Supabase.",
-          });
-          continue;
-        }
-
-        uploadedUrls.push(payload.url);
+        return;
       }
 
-      if (uploadedUrls.length > 0) {
-        setForm((prev) => {
-          const hasExistingPrimary = prev.images.some((img) => img.isPrimary);
-          const nextImages = [
+      setForm((prev) => {
+        if (prev.images.length >= MAX_CAR_PHOTOS) return prev;
+        const hasExistingPrimary = prev.images.some((img) => img.isPrimary);
+        return {
+          ...prev,
+          images: [
             ...prev.images,
-            ...uploadedUrls.map((url, idx) => ({
-              url,
-              isPrimary: !hasExistingPrimary && idx === 0,
-            })),
-          ];
-          return { ...prev, images: nextImages };
-        });
-        setFieldErrors((prev) => ({ ...prev, images: undefined }));
-        toast.success(`${uploadedUrls.length} foto berhasil diunggah.`);
-      }
+            {
+              url: payload.url!,
+              isPrimary: !hasExistingPrimary,
+            },
+          ],
+        };
+      });
+      setFieldErrors((prev) => ({ ...prev, images: undefined }));
+      toast.success("Foto 16:10 berhasil diunggah.");
+      advanceCropQueue();
     } finally {
       setIsUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
     }
   };
 
@@ -209,8 +237,8 @@ export function AdminCarForm({
       });
       return;
     }
-    if (form.images.length >= 12) {
-      toast.error("Maksimal 12 foto per unit.");
+    if (form.images.length >= MAX_CAR_PHOTOS) {
+      toast.error(`Maksimal ${MAX_CAR_PHOTOS} foto per unit.`);
       return;
     }
 
@@ -716,18 +744,63 @@ export function AdminCarForm({
                 <span>Galeri Foto Unit</span>
               </CardTitle>
               <CardDescription className="text-xs">
-                Unggah foto JPG, PNG, atau WEBP (maks. 5 MB per file) langsung
-                ke Supabase Storage, lalu pilih satu foto utama.
+                Pilih foto JPG, PNG, atau WEBP untuk diatur framing 16:10 dan
+                opsi watermark otomatis sebelum diunggah ke Supabase Storage
+                (maks. 20 foto).
               </CardDescription>
             </div>
             <Badge variant="outline" className="self-start text-xs tabular-nums">
-              {form.images.length} / 12 Foto
+              {form.images.length} / {MAX_CAR_PHOTOS} foto
             </Badge>
           </div>
         </CardHeader>
 
         <CardContent className="space-y-4 pt-5">
-          {/* Upload Dropzone & URL Input */}
+          {/* Auto-Watermark Preference Strip */}
+          <div className="rh-panel-recessed flex flex-col gap-3 rounded-xl p-3.5 lg:flex-row lg:items-center lg:justify-between">
+            <label className="flex cursor-pointer items-center gap-2.5">
+              <input
+                type="checkbox"
+                checked={applyWatermarkOnUpload}
+                onChange={(e) => setApplyWatermarkOnUpload(e.target.checked)}
+                className="h-4 w-4 shrink-0 accent-amber-500"
+              />
+              <div>
+                <p className="text-xs font-semibold text-foreground">
+                  Tempel Watermark RH Autocars Otomatis
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  Otomatis menempelkan badge showroom di sudut pilihan setelah
+                  tahap crop 16:10.
+                </p>
+              </div>
+            </label>
+
+            {applyWatermarkOnUpload && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {WATERMARK_POSITION_OPTIONS.map((opt) => {
+                  const active = watermarkPosition === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setWatermarkPosition(opt.value)}
+                      className={cn(
+                        "rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                        active
+                          ? "border-primary bg-primary/15 text-primary font-semibold"
+                          : "border-border bg-card text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Upload Trigger & Manual URL Input */}
           <div className="grid gap-3 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <input
@@ -735,7 +808,7 @@ export function AdminCarForm({
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 multiple
-                onChange={(e) => void handleFileSelection(e)}
+                onChange={handleFileSelection}
                 className="sr-only"
                 id="car-photo-upload-input"
               />
@@ -743,7 +816,7 @@ export function AdminCarForm({
                 type="button"
                 variant="outline"
                 size="lg"
-                disabled={isUploading}
+                disabled={isUploading || form.images.length >= MAX_CAR_PHOTOS}
                 onClick={() => fileInputRef.current?.click()}
                 className="h-10 w-full justify-center gap-2 border-dashed"
               >
@@ -755,7 +828,7 @@ export function AdminCarForm({
                 <span>
                   {isUploading
                     ? "Mengunggah ke Supabase..."
-                    : "Unggah Foto dari Perangkat"}
+                    : "Pilih & Crop Foto (16:10)"}
                 </span>
               </Button>
             </div>
@@ -957,6 +1030,23 @@ export function AdminCarForm({
           </span>
         </Button>
       </div>
+      {/* Interactive 16:10 Crop & Auto-Watermark Modal */}
+      <ImageCropModal
+        open={cropQueue.length > 0}
+        file={cropQueue[cropQueueIndex] ?? null}
+        queueIndex={cropQueueIndex}
+        queueTotal={cropQueue.length}
+        applyWatermark={applyWatermarkOnUpload}
+        watermarkPosition={watermarkPosition}
+        onApplyWatermarkChange={setApplyWatermarkOnUpload}
+        onWatermarkPositionChange={setWatermarkPosition}
+        onConfirmCroppedFile={handleConfirmCroppedUpload}
+        onSkipCurrent={advanceCropQueue}
+        onCancelAll={() => {
+          setCropQueue([]);
+          setCropQueueIndex(0);
+        }}
+      />
     </form>
   );
 }

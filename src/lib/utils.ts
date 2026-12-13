@@ -31,11 +31,27 @@ const shortDateFormatter = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
   month: "short",
   year: "numeric",
+  timeZone: "Asia/Jakarta",
+});
+
+const dateTimeWibFormatter = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "Asia/Jakarta",
 });
 
 export function formatShortDate(date: Date | string): string {
   const parsed = typeof date === "string" ? new Date(date) : date;
   return shortDateFormatter.format(parsed);
+}
+
+export function formatDateTimeWIB(date: Date | string): string {
+  const parsed = typeof date === "string" ? new Date(date) : date;
+  return `${dateTimeWibFormatter.format(parsed)} WIB`;
 }
 
 /**
