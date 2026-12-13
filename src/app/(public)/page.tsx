@@ -313,8 +313,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
                 <p className="max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-300">
                   Unit ready stock siap pakai pilihan untuk area Solo dan
-                  sekitarnya. Lulus inspeksi 6 sektor, dokumen STNK dan BPKB
-                  lengkap terverifikasi, dengan simulasi kredit transparan.
+                  sekitarnya. Telah melalui pengecekan menyeluruh, dokumen STNK
+                  dan BPKB lengkap terverifikasi, dengan simulasi kredit
+                  transparan.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -368,11 +369,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <div>
                   <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                    Inspeksi 6 Sektor
+                    Unit Lolos Pengecekan
                   </p>
                   <p className="mt-0.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                    Skor transparan mesin, kaki-kaki, struktur, interior, bebas
-                    banjir dan tabrak.
+                    Mesin dan kaki-kaki terawat, bebas bekas tabrak maupun
+                    banjir, siap pakai luar kota.
                   </p>
                 </div>
               </div>
@@ -600,8 +601,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                     Melayani penjualan mobil bekas pilihan segmen MPV, SUV, dan
                     sedan untuk area Surakarta, Karanganyar, Sukoharjo, hingga
                     luar kota. Pembeli dipersilakan membawa mekanik independen
-                    untuk memverifikasi hasil inspeksi 6 sektor kami secara
-                    langsung.
+                    untuk memverifikasi kondisi unit kami secara langsung.
                   </p>
                 </div>
 

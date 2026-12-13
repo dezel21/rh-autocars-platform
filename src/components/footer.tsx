@@ -33,8 +33,8 @@ export function Footer() {
 
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               Showroom mobil bekas kelas atas di Solo dan Karanganyar. Setiap
-              unit ready stock melewati pengecekan 6 sektor, dokumen STNK dan
-              BPKB terverifikasi, serta simulasi kredit transparan.
+              unit ready stock telah melalui pengecekan menyeluruh, dokumen STNK
+              dan BPKB terverifikasi, serta simulasi kredit transparan.
             </p>
           </div>
 

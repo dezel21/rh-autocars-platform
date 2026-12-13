@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | RH Autocars Solo",
   },
   description:
-    "Showroom mobil bekas berkualitas di Solo. Unit siap pakai, lulus inspeksi 6 sektor, dokumen STNK & BPKB lengkap, serta simulasi kredit transparan.",
+    "Showroom mobil bekas berkualitas di Solo. Unit siap pakai yang telah melalui pengecekan menyeluruh, dokumen STNK & BPKB lengkap, serta simulasi kredit transparan.",
 };
 
 export default function RootLayout({
