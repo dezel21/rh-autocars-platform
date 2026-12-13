@@ -50,7 +50,7 @@
   - Display real-time counts (`Available Cars`, `Booked Cars`, `Total Leads`, `Converted Sold`) and a ranked Sales Referral Leaderboard table.
   - *Commit:* `feat(dashboard): add showroom kpi metrics and sales referral leaderboard`
 
-- [ ] **T09: Build Admin Vehicle CRUD, Inspection Editor & Supabase Storage Upload (`/dashboard/cars`)**
+- [x] **T09: Build Admin Vehicle CRUD, Inspection Editor & Supabase Storage Upload (`/dashboard/cars`)**
   - Implement `/api/upload` to upload vehicle photos to Supabase Storage (`car-images` bucket).
   - Build create/edit forms for vehicle specs, multi-photo manager, 6-sector inspection scores, and 1-click status switcher (`AVAILABLE` / `BOOKED` / `SOLD`) restricted to `ROLE: ADMIN`.
   - *Commit:* `feat(admin-cars): add vehicle crud, inspection form, and supabase storage upload`
